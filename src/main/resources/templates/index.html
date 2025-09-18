@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::content})}">
+<head>
+    <title>Dashboard - Email Management System</title>
+</head>
+<body>
+<th:block th:fragment="content">
+    <!-- Alerts are now handled by toast notifications in layout.html -->
+
+    <style>
+        .stats-card {
+            background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-radius: 15px;
+        }
+        .stats-card.success {
+            background: linear-gradient(45deg, #4facfe 0%, #00f2fe 100%);
+        }
+        .stats-card.warning {
+            background: linear-gradient(45deg, #fa709a 0%, #fee140 100%);
+        }
+        .stats-card.info {
+            background: linear-gradient(45deg, #a8edea 0%, #fed6e3 100%);
+            color: #333;
+        }
+    </style>
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stats-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-1">Total Templates</h6>
+                            <h3 class="mb-0" th:text="${templateStats.totalTemplates}">0</h3>
+                        </div>
+                        <div class="fs-1">
+                            <i class="bi bi-file-earmark-text"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <small>
+                            <span th:text="${templateStats.usedTemplates}">0</span> in use,
+                            <span th:text="${templateStats.unusedTemplates}">0</span> unused
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stats-card success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-1">Total Schedules</h6>
+                            <h3 class="mb-0" th:text="${scheduleStats.totalSchedules}">0</h3>
+                        </div>
+                        <div class="fs-1">
+                            <i class="bi bi-calendar-event"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <small>
+                            <span th:text="${scheduleStats.activeSchedules}">0</span> active,
+                            <span th:text="${scheduleStats.inactiveSchedules}">0</span> paused
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stats-card warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-1">Emails Sent</h6>
+                            <h3 class="mb-0" th:text="${emailStats.totalSent}">0</h3>
+                        </div>
+                        <div class="fs-1">
+                            <i class="bi bi-envelope-check"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <small>
+                            <span th:text="${emailStats.sentToday}">0</span> today,
+                            <span th:text="${emailStats.successRate}">0</span>% success
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stats-card info">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-1">Schedule Types</h6>
+                            <div class="small">
+                                <div>Daily: <span th:text="${scheduleStats.dailySchedules}">0</span></div>
+                                <div>Weekly: <span th:text="${scheduleStats.weeklySchedules}">0</span></div>
+                                <div>Monthly: <span th:text="${scheduleStats.monthlySchedules}">0</span></div>
+                            </div>
+                        </div>
+                        <div class="fs-1">
+                            <i class="bi bi-graph-up"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-lightning"></i>
+                        Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 col-sm-6 mb-3">
+                            <a th:href="@{/templates/new}" class="btn btn-primary w-100">
+                                <i class="bi bi-plus-circle"></i>
+                                Create Template
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-sm-6 mb-3">
+                            <a th:href="@{/schedules/new}" class="btn btn-success w-100">
+                                <i class="bi bi-calendar-plus"></i>
+                                Create Schedule
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-sm-6 mb-3">
+                            <a th:href="@{/templates}" class="btn btn-info w-100">
+                                <i class="bi bi-list-ul"></i>
+                                View Templates
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-sm-6 mb-3">
+                            <a th:href="@{/schedules}" class="btn btn-warning w-100">
+                                <i class="bi bi-clock-history"></i>
+                                View Schedules
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Items -->
+    <div class="row">
+        <!-- Recent Templates -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-file-earmark-text"></i>
+                        Recent Templates
+                    </h5>
+                    <a th:href="@{/templates}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    <div th:if="${#lists.isEmpty(recentTemplates)}" class="text-center text-muted py-4">
+                        <i class="bi bi-inbox fs-1"></i>
+                        <p class="mt-2">No templates yet. <a th:href="@{/templates/new}">Create one now</a></p>
+                    </div>
+                    <div th:unless="${#lists.isEmpty(recentTemplates)}">
+                        <div th:each="template : ${recentTemplates}" class="border-bottom py-2">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="mb-1">
+                                        <a th:href="@{/templates/{id}(id=${template.id})}" 
+                                           th:text="${template.name}" 
+                                           class="text-decoration-none">Template Name</a>
+                                    </h6>
+                                    <p class="mb-1 text-muted small" th:text="${template.subject}">Subject</p>
+                                    <small class="text-muted">
+                                        Created: <span th:text="${#temporals.format(template.createdAt, 'dd/MM/yyyy HH:mm')}">Date</span>
+                                    </small>
+                                </div>
+                                <span class="badge bg-primary" th:if="${template.inUse}">In Use</span>
+                                <span class="badge bg-secondary" th:unless="${template.inUse}">Unused</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Schedules -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-calendar-event"></i>
+                        Recent Schedules
+                    </h5>
+                    <a th:href="@{/schedules}" class="btn btn-sm btn-outline-success">View All</a>
+                </div>
+                <div class="card-body">
+                    <div th:if="${#lists.isEmpty(recentSchedules)}" class="text-center text-muted py-4">
+                        <i class="bi bi-calendar-x fs-1"></i>
+                        <p class="mt-2">No schedules yet. <a th:href="@{/schedules/new}">Create one now</a></p>
+                    </div>
+                    <div th:unless="${#lists.isEmpty(recentSchedules)}">
+                        <div th:each="schedule : ${recentSchedules}" class="border-bottom py-2">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="mb-1">
+                                        <a th:href="@{/schedules/{id}(id=${schedule.id})}" 
+                                           th:text="${schedule.template.name}" 
+                                           class="text-decoration-none">Template Name</a>
+                                    </h6>
+                                    <p class="mb-1 text-muted small">
+                                        <i class="bi bi-clock"></i>
+                                        <span th:text="${#strings.capitalize(#strings.toLowerCase(schedule.type))}">Type</span>
+                                    </p>
+                                    <small class="text-muted">
+                                        <span th:if="${schedule.nextSendAt}">
+                                            Next: <span th:text="${#temporals.format(schedule.nextSendAt, 'dd/MM/yyyy HH:mm')}">Date</span>
+                                        </span>
+                                        <span th:unless="${schedule.nextSendAt}">Not scheduled</span>
+                                    </small>
+                                </div>
+                                <span class="badge bg-success" th:if="${schedule.isActive}">Active</span>
+                                <span class="badge bg-secondary" th:unless="${schedule.isActive}">Inactive</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast notifications are handled by layout.html -->
+</th:block>
+</body>
+</html>

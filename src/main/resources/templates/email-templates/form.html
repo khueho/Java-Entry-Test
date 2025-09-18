@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::content})}">
+<head>
+    <title th:text="${pageTitle} + ' - Email Management System'">Template Form - Email Management System</title>
+</head>
+<body>
+<th:block th:fragment="content">
+    <!-- Back to List Button -->
+    <div class="d-flex justify-content-end mb-3">
+        <a th:href="@{/templates}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Back to List
+        </a>
+    </div>
+
+    <div class="row">
+        <!-- Form Column -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Template Information</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="${template.id != null ? '/templates/' + template.id + '/edit' : '/templates/new'}" 
+                          th:object="${template}" 
+                          method="post">
+                        
+                        <!-- Template Name -->
+                        <div class="mb-3">
+                            <label for="name" class="form-label">
+                                Template Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   th:field="*{name}"
+                                   th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                                   id="name" 
+                                   placeholder="Enter template name"
+                                   maxlength="100"
+                                   required>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">
+                                Name error
+                            </div>
+                            <div class="form-text">
+                                A descriptive name for your email template (max 100 characters)
+                            </div>
+                        </div>
+
+                        <!-- Email Subject -->
+                        <div class="mb-3">
+                            <label for="subject" class="form-label">
+                                Email Subject <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   th:field="*{subject}"
+                                   th:classappend="${#fields.hasErrors('subject')} ? 'is-invalid'"
+                                   id="subject" 
+                                   placeholder="Enter email subject"
+                                   maxlength="200"
+                                   required>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('subject')}" th:errors="*{subject}">
+                                Subject error
+                            </div>
+                            <div class="form-text">
+                                The subject line that will appear in recipients' inboxes (max 200 characters)
+                            </div>
+                        </div>
+
+                        <!-- Email Body -->
+                        <div class="mb-4">
+                            <label for="body" class="form-label">
+                                Email Content <span class="text-danger">*</span>
+                            </label>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <textarea class="form-control" 
+                                              th:field="*{body}"
+                                              th:classappend="${#fields.hasErrors('body')} ? 'is-invalid'"
+                                              id="body" 
+                                              rows="15"
+                                              placeholder="Enter email content (HTML supported)"
+                                              required></textarea>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('body')}" th:errors="*{body}">
+                                        Body error
+                                    </div>
+                                    <div class="form-text">
+                                        HTML content is supported. Use standard HTML tags for formatting.
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header py-2">
+                                            <small class="text-muted">Live Preview</small>
+                                        </div>
+                                        <div class="card-body">
+                                            <div id="preview-content" class="border rounded p-3" style="min-height: 300px; max-height: 400px; overflow-y: auto; background-color: #f8f9fa;">
+                                                <div class="text-muted text-center py-5">
+                                                    <i class="bi bi-eye"></i><br>
+                                                    Preview will appear here as you type
+                                                </div>
+                                            </div>
+                                            <div class="mt-2">
+                                                <small class="text-muted">
+                                                    <i class="bi bi-info-circle"></i>
+                                                    Preview updates automatically as you type or click "Update Preview"
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- HTML Helper Buttons -->
+                        <div class="mb-3">
+                            <label class="form-label">Quick HTML Tags</label>
+                            <div class="btn-group-sm d-flex flex-wrap gap-1">
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="insertTag('h1', 'Heading 1')">H1</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="insertTag('h2', 'Heading 2')">H2</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="insertTag('p', 'Paragraph text')">P</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="insertTag('strong', 'Bold text')">Bold</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="insertTag('em', 'Italic text')">Italic</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="insertTag('br', '', true)">Line Break</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="insertLink()">Link</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="insertList('ul')">Bullet List</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="insertList('ol')">Number List</button>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="d-flex justify-content-end gap-2">
+                            <a th:href="@{/templates}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary">
+                                <i th:class="${template.id != null ? 'bi bi-check-circle' : 'bi bi-plus-circle'}"></i>
+                                <span th:text="${template.id != null ? 'Update Template' : 'Create Template'}">Save</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help Column -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="bi bi-lightbulb"></i>
+                        Tips & Guidelines
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <h6>Template Name</h6>
+                    <ul class="small mb-3">
+                        <li>Use descriptive names like "Weekly Report", "Welcome Email"</li>
+                        <li>Keep it concise but clear</li>
+                        <li>Names must be unique</li>
+                    </ul>
+
+                    <h6>Email Subject</h6>
+                    <ul class="small mb-3">
+                        <li>Keep it under 50 characters for better open rates</li>
+                        <li>Be specific and action-oriented</li>
+                        <li>Avoid spam trigger words</li>
+                    </ul>
+
+                    <h6>Email Content</h6>
+                    <ul class="small mb-3">
+                        <li>HTML tags are supported for formatting</li>
+                        <li>Keep paragraphs short and scannable</li>
+                        <li>Use headings to structure content</li>
+                        <li>Test your email on different devices</li>
+                    </ul>
+
+                    <h6>Common HTML Tags</h6>
+                    <div class="small">
+                        <code>&lt;h1&gt;...&lt;/h1&gt;</code> - Main heading<br>
+                        <code>&lt;p&gt;...&lt;/p&gt;</code> - Paragraph<br>
+                        <code>&lt;strong&gt;...&lt;/strong&gt;</code> - Bold text<br>
+                        <code>&lt;em&gt;...&lt;/em&gt;</code> - Italic text<br>
+                        <code>&lt;br&gt;</code> - Line break<br>
+                        <code>&lt;a href="url"&gt;...&lt;/a&gt;</code> - Link
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sample Templates -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="bi bi-file-text"></i>
+                        Sample Templates
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-outline-info btn-sm" onclick="loadSample('welcome')">
+                            Welcome Email
+                        </button>
+                        <button type="button" class="btn btn-outline-info btn-sm" onclick="loadSample('newsletter')">
+                            Newsletter
+                        </button>
+                        <button type="button" class="btn btn-outline-info btn-sm" onclick="loadSample('report')">
+                            Weekly Report
+                        </button>
+                        <button type="button" class="btn btn-outline-info btn-sm" onclick="loadSample('reminder')">
+                            Reminder
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Live preview functionality - using vanilla JavaScript for better compatibility
+        document.addEventListener('DOMContentLoaded', function() {
+            const bodyTextarea = document.getElementById('body');
+            const subjectInput = document.getElementById('subject');
+            
+            // Add event listeners for real-time updates
+            if (bodyTextarea) {
+                bodyTextarea.addEventListener('input', updatePreview);
+                bodyTextarea.addEventListener('keyup', updatePreview);
+                bodyTextarea.addEventListener('paste', function() {
+                    // Update preview after paste event is processed
+                    setTimeout(updatePreview, 10);
+                });
+            }
+            
+            if (subjectInput) {
+                subjectInput.addEventListener('input', updatePreview);
+                subjectInput.addEventListener('keyup', updatePreview);
+            }
+            
+            // Initial preview
+            updatePreview();
+        });
+
+        function updatePreview() {
+            const bodyContent = document.getElementById('body').value;
+            const subjectContent = document.getElementById('subject').value;
+            const previewDiv = document.getElementById('preview-content');
+            
+            if (bodyContent.trim() === '') {
+                previewDiv.innerHTML = `
+                    <div class="text-muted text-center py-5">
+                        <i class="bi bi-eye"></i><br>
+                        Preview will appear here as you type
+                    </div>
+                `;
+            } else {
+                // Create a complete email preview with subject
+                let fullPreview = '';
+                
+                // Add subject if available
+                if (subjectContent.trim() !== '') {
+                    fullPreview += `
+                        <div class="mb-3 p-2 bg-light border-start border-primary border-3">
+                            <small class="text-muted fw-bold">SUBJECT:</small><br>
+                            <strong>${escapeHtml(subjectContent)}</strong>
+                        </div>
+                    `;
+                }
+                
+                // Add body content
+                fullPreview += `
+                    <div class="email-body">
+                        ${bodyContent}
+                    </div>
+                `;
+                
+                previewDiv.innerHTML = fullPreview;
+            }
+        }
+        
+        // Helper function to escape HTML for subject display
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+
+        // HTML tag insertion functions
+        function insertTag(tag, defaultText, selfClosing = false) {
+            const textarea = document.getElementById('body');
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const selectedText = textarea.value.substring(start, end);
+            
+            let replacement;
+            if (selfClosing) {
+                replacement = `<${tag}>`;
+            } else {
+                const text = selectedText || defaultText;
+                replacement = `<${tag}>${text}</${tag}>`;
+            }
+            
+            textarea.value = textarea.value.substring(0, start) + replacement + textarea.value.substring(end);
+            textarea.focus();
+            
+            // Update selection
+            if (!selfClosing && !selectedText) {
+                const newStart = start + tag.length + 2;
+                const newEnd = newStart + defaultText.length;
+                textarea.setSelectionRange(newStart, newEnd);
+            }
+            
+            updatePreview();
+        }
+
+        function insertLink() {
+            const url = prompt('Enter URL:');
+            if (url) {
+                const text = prompt('Enter link text:', url);
+                if (text) {
+                    const textarea = document.getElementById('body');
+                    const start = textarea.selectionStart;
+                    const replacement = `<a href="${url}">${text}</a>`;
+                    
+                    textarea.value = textarea.value.substring(0, start) + replacement + textarea.value.substring(textarea.selectionEnd);
+                    textarea.focus();
+                    updatePreview();
+                }
+            }
+        }
+
+        function insertList(type) {
+            const items = prompt('Enter list items (one per line):');
+            if (items) {
+                const listItems = items.split('\n').map(item => `  <li>${item.trim()}</li>`).join('\n');
+                const replacement = `<${type}>\n${listItems}\n</${type}>`;
+                
+                const textarea = document.getElementById('body');
+                const start = textarea.selectionStart;
+                textarea.value = textarea.value.substring(0, start) + replacement + textarea.value.substring(textarea.selectionEnd);
+                textarea.focus();
+                updatePreview();
+            }
+        }
+
+        // Sample template loader
+        function loadSample(type) {
+            if (!confirm('This will replace the current content. Continue?')) return;
+            
+            const samples = {
+                'welcome': {
+                    subject: 'Welcome to Our Platform!',
+                    body: `<h1>Welcome to Our Platform!</h1>
+<p>Dear User,</p>
+<p>Thank you for joining our platform. We're excited to have you on board!</p>
+<h2>Getting Started</h2>
+<ul>
+  <li>Complete your profile</li>
+  <li>Explore our features</li>
+  <li>Join our community</li>
+</ul>
+<p>If you have any questions, feel free to <a href="mailto:support@example.com">contact our support team</a>.</p>
+<p>Best regards,<br>
+<strong>The Team</strong></p>`
+                },
+                'newsletter': {
+                    subject: 'Monthly Newsletter - Latest Updates',
+                    body: `<h1>Monthly Newsletter</h1>
+<p>Here are the latest updates from our team:</p>
+<h2>🚀 New Features</h2>
+<ul>
+  <li>Feature 1: Description here</li>
+  <li>Feature 2: Description here</li>
+</ul>
+<h2>📢 Announcements</h2>
+<p>Important announcement content here.</p>
+<h2>📊 This Month's Stats</h2>
+<p>Share some interesting statistics.</p>
+<hr>
+<p><small>You received this email because you subscribed to our newsletter.</small></p>`
+                },
+                'report': {
+                    subject: 'Weekly Summary Report',
+                    body: `<h1>Weekly Summary Report</h1>
+<p>Week ending: <strong>[Date]</strong></p>
+<h2>📈 Key Metrics</h2>
+<ul>
+  <li>Metric 1: [Value]</li>
+  <li>Metric 2: [Value]</li>
+  <li>Metric 3: [Value]</li>
+</ul>
+<h2>✅ Completed Tasks</h2>
+<p>List of completed tasks this week.</p>
+<h2>🎯 Upcoming Goals</h2>
+<p>Goals for next week.</p>
+<p>For detailed analytics, visit your <a href="#">dashboard</a>.</p>`
+                },
+                'reminder': {
+                    subject: 'Friendly Reminder',
+                    body: `<h1>Friendly Reminder</h1>
+<p>Hi there!</p>
+<p>This is a gentle reminder about <strong>[Task/Event]</strong>.</p>
+<h2>📅 Details</h2>
+<ul>
+  <li>Date: [Date]</li>
+  <li>Time: [Time]</li>
+  <li>Location: [Location]</li>
+</ul>
+<p>Don't forget to [specific action needed].</p>
+<p>Need to reschedule? <a href="#">Click here</a>.</p>
+<p>Thanks!</p>`
+                }
+            };
+            
+            const sample = samples[type];
+            if (sample) {
+                document.getElementById('subject').value = sample.subject;
+                document.getElementById('body').value = sample.body;
+                updatePreview();
+            }
+        }
+    </script>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="layout :: layout(~{::title}, ~{::main})">
+<head>
+    <title>Account Information - Email Management System</title>
+</head>
+<body>
+    <main>
+        <div class="container mt-4">
+            <!-- Header -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body bg-primary text-white">
+                            <h2 class="mb-0">
+                                <i class="fas fa-user-circle me-2"></i>
+                                Account Information
+                            </h2>
+                            <p class="mb-0 mt-2">Manage personal information and security</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- User information -->
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">
+                                <i class="fas fa-id-card me-2"></i>
+                                Personal Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-sm-4 fw-bold">Full Name:</div>
+                                <div class="col-sm-8" th:text="${user.name}"></div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-sm-4 fw-bold">Email:</div>
+                                <div class="col-sm-8">
+                                    <span th:text="${user.email}"></span>
+                                    <span class="badge bg-success ms-2">Company Email</span>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-sm-4 fw-bold">Status:</div>
+                                <div class="col-sm-8">
+                                    <span th:if="${user.status.name() == 'ACTIVE'}" class="badge bg-success">
+                                        <i class="fas fa-check-circle me-1"></i>Active
+                                    </span>
+                                    <span th:if="${user.status.name() == 'INACTIVE'}" class="badge bg-danger">
+                                        <i class="fas fa-times-circle me-1"></i>Inactive
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-sm-4 fw-bold">Created Date:</div>
+                                <div class="col-sm-8" th:text="${#temporals.format(user.createdAt, 'dd/MM/yyyy HH:mm')}"></div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-4 fw-bold">Last Updated:</div>
+                                <div class="col-sm-8" th:text="${#temporals.format(user.updatedAt, 'dd/MM/yyyy HH:mm')}"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- Change password -->
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">
+                                <i class="fas fa-key me-2"></i>
+                                Change Login Password
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <!-- Hidden messages for toast notifications -->
+                            <div th:if="${error}" 
+                                 th:attr="data-toast-message=${error}" 
+                                 data-toast-type="error" 
+                                 class="d-none toast-message-data"></div>
+
+                            <div th:if="${success}" 
+                                 th:attr="data-toast-message=${success}" 
+                                 data-toast-type="success" 
+                                 class="d-none toast-message-data"></div>
+
+                            <form th:action="@{/change-password}" method="post">
+                                <div class="mb-3">
+                                    <label for="currentPassword" class="form-label fw-bold">
+                                        <i class="fas fa-lock me-2"></i>Current Password
+                                    </label>
+                                    <input type="password" 
+                                           class="form-control" 
+                                           id="currentPassword" 
+                                           name="currentPassword" 
+                                           placeholder="Enter current password"
+                                           required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="newPassword" class="form-label fw-bold">
+                                        <i class="fas fa-key me-2"></i>New Password
+                                    </label>
+                                    <input type="password" 
+                                           class="form-control" 
+                                           id="newPassword" 
+                                           name="newPassword" 
+                                           placeholder="Enter new password (minimum 6 characters)"
+                                           required>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label for="confirmPassword" class="form-label fw-bold">
+                                        <i class="fas fa-lock me-2"></i>Confirm New Password
+                                    </label>
+                                    <input type="password" 
+                                           class="form-control" 
+                                           id="confirmPassword" 
+                                           name="confirmPassword" 
+                                           placeholder="Re-enter new password"
+                                           required>
+                                </div>
+
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-2"></i>
+                                        Change Password
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security information -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">
+                                <i class="fas fa-shield-alt me-2"></i>
+                                Security Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-info" role="alert">
+                                <h6 class="alert-heading">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    Security Notes
+                                </h6>
+                                <ul class="mb-0">
+                                    <li>Only people with company emails can access the system</li>
+                                    <li>Email must end with <strong>@company.com</strong> or <strong>@yourcompany.com</strong></li>
+                                    <li>Your password is securely encrypted in the system</li>
+                                    <li>Regularly change your password to protect your account</li>
+                                    <li>Do not share login information with others</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1100;">
+        <!-- Toasts will be inserted here dynamically -->
+    </div>
+
+    <!-- Toast and Validation script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Process flash messages and show as toasts
+            document.querySelectorAll('.toast-message-data').forEach(function(element) {
+                const message = element.getAttribute('data-toast-message');
+                const type = element.getAttribute('data-toast-type');
+                if (message) {
+                    showToast(message, type);
+                }
+            });
+
+            const newPassword = document.getElementById('newPassword');
+            const confirmPassword = document.getElementById('confirmPassword');
+            
+            function validatePassword() {
+                if (newPassword.value !== confirmPassword.value) {
+                    confirmPassword.setCustomValidity('Confirmation password does not match');
+                } else if (newPassword.value.length < 6) {
+                    newPassword.setCustomValidity('Password must be at least 6 characters');
+                } else {
+                    confirmPassword.setCustomValidity('');
+                    newPassword.setCustomValidity('');
+                }
+            }
+            
+            newPassword.addEventListener('input', validatePassword);
+            confirmPassword.addEventListener('input', validatePassword);
+        });
+
+        function showToast(message, type = 'info') {
+            const toastId = 'toast-' + Date.now();
+            const iconMap = {
+                'success': 'bi-check-circle-fill text-success',
+                'error': 'bi-exclamation-triangle-fill text-danger',
+                'warning': 'bi-exclamation-triangle-fill text-warning',
+                'info': 'bi-info-circle-fill text-info'
+            };
+            
+            const bgColorMap = {
+                'success': 'bg-success-subtle',
+                'error': 'bg-danger-subtle', 
+                'warning': 'bg-warning-subtle',
+                'info': 'bg-info-subtle'
+            };
+
+            const toastHtml = `
+                <div id="${toastId}" class="toast ${bgColorMap[type] || bgColorMap.info}" role="alert" aria-live="assertive" aria-atomic="true" data-bs-autohide="true" data-bs-delay="4000">
+                    <div class="toast-header">
+                        <i class="bi ${iconMap[type] || iconMap.info} me-2"></i>
+                        <strong class="me-auto">Notification</strong>
+                        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                    <div class="toast-body">
+                        ${message}
+                    </div>
+                </div>
+            `;
+
+            document.querySelector('.toast-container').insertAdjacentHTML('beforeend', toastHtml);
+            const toastElement = document.getElementById(toastId);
+            const toast = new bootstrap.Toast(toastElement, {
+                autohide: true,
+                delay: 4000
+            });
+            
+            // Show the toast
+            toast.show();
+
+            // Remove toast from DOM after it's hidden
+            toastElement.addEventListener('hidden.bs.toast', function() {
+                this.remove();
+            });
+
+            // Fallback: Force remove after 6 seconds if still exists
+            setTimeout(function() {
+                if (document.getElementById(toastId)) {
+                    document.getElementById(toastId).remove();
+                }
+            }, 6000);
+        }
+    </script>
+</body>
+</html>

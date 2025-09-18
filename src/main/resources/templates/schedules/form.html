@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::content})}">
+<head>
+    <title th:text="${pageTitle} + ' - Email Management System'">Schedule Form - Email Management System</title>
+</head>
+<body>
+<th:block th:fragment="content">
+    <!-- Back to List Button -->
+    <div class="d-flex justify-content-end mb-3">
+        <a th:href="@{/schedules}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Back to List
+        </a>
+    </div>
+
+    <div class="row">
+        <!-- Form Column -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Schedule Information</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="${schedule.id != null ? '/schedules/' + schedule.id + '/edit' : '/schedules/new'}" 
+                          th:object="${schedule}" 
+                          method="post">
+                        
+                        <!-- Schedule Name -->
+                        <div class="mb-3">
+                            <label for="name" class="form-label">
+                                Schedule Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   th:field="*{name}"
+                                   th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                                   id="name" 
+                                   placeholder="Enter schedule name"
+                                   maxlength="100"
+                                   required>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">
+                                Name error
+                            </div>
+                            <div class="form-text">
+                                A descriptive name for your email schedule (max 100 characters)
+                            </div>
+                        </div>
+
+                        <!-- Email Template -->
+                        <div class="mb-3">
+                            <label for="template" class="form-label">
+                                Email Template <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" 
+                                    th:field="*{template.id}"
+                                    th:classappend="${#fields.hasErrors('template')} ? 'is-invalid'"
+                                    id="template" 
+                                    required>
+                                <option value="">Select a template...</option>
+                                <option th:each="template : ${availableTemplates}" 
+                                        th:value="${template.id}" 
+                                        th:text="${template.name}">
+                                    Template Name
+                                </option>
+                            </select>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('template')}" th:errors="*{template}">
+                                Template error
+                            </div>
+                            <div class="form-text">
+                                Choose the email template to use for this schedule
+                            </div>
+                        </div>
+
+                        <!-- Receiver Email -->
+                        <div class="mb-3">
+                            <label for="receiverEmail" class="form-label">
+                                Receiver Email <span class="text-danger">*</span>
+                            </label>
+                            <input type="email" 
+                                   class="form-control" 
+                                   th:field="*{receiverEmail}"
+                                   th:classappend="${#fields.hasErrors('receiverEmail')} ? 'is-invalid'"
+                                   id="receiverEmail" 
+                                   placeholder="Enter recipient email address"
+                                   maxlength="150"
+                                   required>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('receiverEmail')}" th:errors="*{receiverEmail}">
+                                Receiver email error
+                            </div>
+                            <div class="form-text">
+                                Enter a single email address for the recipient
+                            </div>
+                        </div>
+
+                        <!-- Schedule Type -->
+                        <div class="mb-3">
+                            <label for="type" class="form-label">
+                                Schedule Type <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" 
+                                    th:field="*{type}"
+                                    th:classappend="${#fields.hasErrors('type')} ? 'is-invalid'"
+                                    id="type" 
+                                    onchange="updateCronExpression()"
+                                    required>
+                                <option th:each="type : ${types}" 
+                                        th:value="${type}" 
+                                        th:text="${type.name()}"
+                                        th:selected="${schedule.type == type}">
+                                    Type
+                                </option>
+                            </select>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('type')}" th:errors="*{type}">
+                                Type error
+                            </div>
+                        </div>
+
+                        <!-- Cron Expression -->
+                        <div class="mb-3">
+                            <label for="cronExpression" class="form-label">
+                                Schedule Pattern <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   th:field="*{cronExpression}"
+                                   th:classappend="${#fields.hasErrors('cronExpression')} ? 'is-invalid'"
+                                   id="cronExpression" 
+                                   placeholder="0 0 9 * * MON-FRI"
+                                   required>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('cronExpression')}" th:errors="*{cronExpression}">
+                                Cron expression error
+                            </div>
+                            <div class="form-text">
+                                <span id="cronDescription" class="text-info">Enter a valid cron expression</span>
+                            </div>
+                        </div>
+
+                        <!-- Custom Cron Expression -->
+                        <div class="mb-3">
+                            <label for="customCron" class="form-label">
+                                Custom Schedule (Optional)
+                            </label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   name="customCron"
+                                   id="customCron" 
+                                   placeholder="Enter custom cron expression"
+                                   onchange="updateCustomCronDescription()">
+                            <div class="form-text">
+                                <span id="customCronDescription" class="text-muted">Use this to override the schedule pattern above</span>
+                            </div>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="mb-3">
+                            <label for="status" class="form-label">
+                                Status <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" 
+                                    th:field="*{status}"
+                                    th:classappend="${#fields.hasErrors('status')} ? 'is-invalid'"
+                                    id="status" 
+                                    required>
+                                <option value="ACTIVE" th:selected="${schedule.status?.name() == 'ACTIVE'}">Active</option>
+                                <option value="INACTIVE" th:selected="${schedule.status?.name() == 'INACTIVE'}">Inactive</option>
+                            </select>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('status')}" th:errors="*{status}">
+                                Status error
+                            </div>
+                            <div class="form-text">
+                                Set to Inactive to temporarily disable this schedule
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="d-flex justify-content-end gap-2">
+                            <a th:href="@{/schedules}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary">
+                                <i th:class="${schedule.id != null ? 'bi bi-check-circle' : 'bi bi-plus-circle'}"></i>
+                                <span th:text="${schedule.id != null ? 'Update Schedule' : 'Create Schedule'}">Save</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help Column -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="bi bi-lightbulb"></i>
+                        Schedule Types & Examples
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <h6>Common Schedule Patterns</h6>
+                    <div class="small mb-3">
+                        <strong>Daily:</strong> <code>0 0 9 * * *</code> - Every day at 9 AM<br>
+                        <strong>Weekly:</strong> <code>0 0 9 * * MON</code> - Every Monday at 9 AM<br>
+                        <strong>Monthly:</strong> <code>0 0 9 1 * *</code> - 1st of every month at 9 AM<br>
+                        <strong>Weekdays:</strong> <code>0 0 9 * * MON-FRI</code> - Weekdays at 9 AM
+                    </div>
+
+                    <h6>Cron Expression Format</h6>
+                    <div class="small mb-3">
+                        <code>second minute hour day month dayOfWeek</code><br>
+                        <ul class="mt-2 mb-0">
+                            <li><strong>*</strong> - any value</li>
+                            <li><strong>?</strong> - no specific value</li>
+                            <li><strong>-</strong> - range (e.g., MON-FRI)</li>
+                            <li><strong>,</strong> - list (e.g., MON,WED,FRI)</li>
+                            <li><strong>/</strong> - step (e.g., */5 = every 5)</li>
+                        </ul>
+                    </div>
+
+                    <h6>Time Examples</h6>
+                    <div class="small">
+                        <code>0 0 8 * * *</code> - 8:00 AM daily<br>
+                        <code>0 30 14 * * *</code> - 2:30 PM daily<br>
+                        <code>0 0 */6 * * *</code> - Every 6 hours<br>
+                        <code>0 0 9 * * SUN</code> - Sundays at 9 AM
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="bi bi-info-circle"></i>
+                        Email Schedule Info
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <h6>Receiver Email</h6>
+                    <p class="small mb-2">Enter a single valid email address for the recipient.</p>
+                    <div class="small mb-3">
+                        <strong>Example:</strong><br>
+                        <code>user@example.com</code>
+                    </div>
+                    
+                    <h6>Schedule Status</h6>
+                    <div class="small">
+                        <strong>Active:</strong> Schedule will run according to the cron expression<br>
+                        <strong>Inactive:</strong> Schedule is paused and will not send emails
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const cronExpressionService = /*[[${cronExpressionService}]]*/ null;
+        
+        // Update cron expression based on selected type
+        function updateCronExpression() {
+            const type = document.getElementById('type').value;
+            const cronInput = document.getElementById('cronExpression');
+            
+            const defaultCrons = {
+                'DAILY': '0 0 9 * * *',
+                'WEEKLY': '0 0 9 * * MON',
+                'MONTHLY': '0 0 9 1 * *',
+                'CRON': '0 0 9 * * *'
+            };
+            
+            if (defaultCrons[type]) {
+                cronInput.value = defaultCrons[type];
+                updateCronDescription();
+            }
+        }
+        
+        // Update cron description
+        function updateCronDescription() {
+            const cronExpression = document.getElementById('cronExpression').value;
+            const descriptionSpan = document.getElementById('cronDescription');
+            
+            if (cronExpression.trim()) {
+                // This would call the backend service to get description
+                // For now, we'll show a generic message
+                descriptionSpan.textContent = 'Cron expression: ' + cronExpression;
+                descriptionSpan.className = 'text-info';
+            } else {
+                descriptionSpan.textContent = 'Enter a valid cron expression';
+                descriptionSpan.className = 'text-muted';
+            }
+        }
+        
+        // Update custom cron description
+        function updateCustomCronDescription() {
+            const customCron = document.getElementById('customCron').value;
+            const descriptionSpan = document.getElementById('customCronDescription');
+            
+            if (customCron.trim()) {
+                descriptionSpan.textContent = 'Custom cron: ' + customCron + ' (will override schedule pattern)';
+                descriptionSpan.className = 'text-warning';
+            } else {
+                descriptionSpan.textContent = 'Use this to override the schedule pattern above';
+                descriptionSpan.className = 'text-muted';
+            }
+        }
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCronDescription();
+            
+            // Add event listeners
+            document.getElementById('cronExpression').addEventListener('input', updateCronDescription);
+        });
+        /*]]>*/
+    </script>
+</th:block>
+</body>
+</html>

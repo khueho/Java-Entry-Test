@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::content})}">
+<head>
+    <title th:text="${template.name} + ' - Template Details'">Template Details - Email Management System</title>
+</head>
+<body>
+<th:block th:fragment="content">
+    <!-- Page Actions -->
+    <div class="d-flex justify-content-end mb-3">
+        <div class="btn-group me-2">
+            <!-- Edit button only shows for templates user can edit -->
+            <a th:if="${canEdit}" th:href="@{/templates/{id}/edit(id=${template.id})}" class="btn btn-warning">
+                <i class="bi bi-pencil"></i>
+                Edit
+            </a>
+            <!-- Preview is available for all templates -->
+            <a th:href="@{/templates/{id}/preview(id=${template.id})}" class="btn btn-info">
+                <i class="bi bi-eye"></i>
+                Preview
+            </a>
+        </div>
+        <div class="btn-group">
+            <a th:href="@{/templates}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i>
+                Back to List
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Template Information -->
+        <div class="col-lg-8">
+            <!-- Basic Information -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-info-circle"></i>
+                        Template Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4">Name:</dt>
+                                <dd class="col-sm-8" th:text="${template.name}">Template Name</dd>
+                                
+                                <dt class="col-sm-4">Subject:</dt>
+                                <dd class="col-sm-8" th:text="${template.subject}">Email Subject</dd>
+                                
+                                <dt class="col-sm-4">Type:</dt>
+                                <dd class="col-sm-8">
+                                    <span th:if="${isSystemTemplate}" class="badge bg-primary">
+                                        <i class="bi bi-gear"></i> System Template
+                                    </span>
+                                    <span th:unless="${isSystemTemplate}" class="badge bg-success">
+                                        <i class="bi bi-person"></i> User Template
+                                    </span>
+                                </dd>
+                                
+                                <dt class="col-sm-4">Status:</dt>
+                                <dd class="col-sm-8">
+                                    <span th:if="${template.inUse}" class="badge bg-success">
+                                        <i class="bi bi-check-circle"></i> In Use
+                                    </span>
+                                    <span th:unless="${template.inUse}" class="badge bg-secondary">
+                                        <i class="bi bi-circle"></i> Unused
+                                    </span>
+                                </dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4">Created:</dt>
+                                <dd class="col-sm-8" th:text="${#temporals.format(template.createdAt, 'dd/MM/yyyy HH:mm')}">Date</dd>
+                                
+                                <dt class="col-sm-4">Updated:</dt>
+                                <dd class="col-sm-8" th:text="${template.updatedAt != null ? #temporals.format(template.updatedAt, 'dd/MM/yyyy HH:mm') : 'Never'}">Date</dd>
+                                
+                                <dt class="col-sm-4" th:if="${!isSystemTemplate}">Created by:</dt>
+                                <dd class="col-sm-8" th:if="${!isSystemTemplate}" th:text="${template.createdBy?.name ?: 'Unknown'}">Creator Name</dd>
+                                
+                                <dt class="col-sm-4">Schedules:</dt>
+                                <dd class="col-sm-8">
+                                    <span class="badge bg-primary" th:text="${scheduleCount}">0</span>
+                                    <span class="text-muted">schedule(s) using this template</span>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Email Content Preview -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-envelope"></i>
+                        Email Content
+                    </h5>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-secondary" onclick="toggleView('html')">HTML</button>
+                        <button class="btn btn-outline-secondary active" onclick="toggleView('preview')">Preview</button>
+                        <button class="btn btn-outline-secondary" onclick="toggleView('text')">Raw Text</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="subject-display" class="mb-3">
+                        <strong>Subject:</strong> <span th:text="${template.subject}">Email Subject</span>
+                    </div>
+                    
+                    <!-- Preview Mode (Default) -->
+                    <div id="preview-view" class="border rounded p-3" style="min-height: 300px; background-color: #fff;">
+                        <div th:utext="${template.body}">Email content will be displayed here</div>
+                    </div>
+                    
+                    <!-- HTML Source Mode -->
+                    <div id="html-view" style="display: none;">
+                        <pre class="bg-light p-3 rounded"><code th:text="${template.body}">HTML source</code></pre>
+                    </div>
+                    
+                    <!-- Plain Text Mode -->
+                    <div id="text-view" style="display: none;">
+                        <div class="bg-light p-3 rounded" style="white-space: pre-wrap;" th:text="${#strings.unescapeJavaScript(template.body)}">
+                            Plain text version
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Send Test Email -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-send"></i>
+                        Send Test Email
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/templates/{id}/send-test(id=${template.id})}" method="post">
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label for="testEmail" class="form-label">Test Email Address</label>
+                                <input type="email" 
+                                       class="form-control" 
+                                       id="testEmail" 
+                                       name="testEmail" 
+                                       placeholder="Enter email address to send test"
+                                       required>
+                                <div class="form-text">
+                                    A preview email will be sent to this address with a [PREVIEW] prefix in the subject.
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">&nbsp;</label>
+                                <button type="submit" class="btn btn-primary w-100 d-block">
+                                    <i class="bi bi-send"></i>
+                                    Send Test
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Quick Actions -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="bi bi-lightning"></i>
+                        Quick Actions
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a th:href="@{/schedules/new(templateId=${template.id})}" class="btn btn-success">
+                            <i class="bi bi-calendar-plus"></i>
+                            Create Schedule
+                        </a>
+                        <a th:href="@{/templates/{id}/edit(id=${template.id})}" class="btn btn-warning">
+                            <i class="bi bi-pencil"></i>
+                            Edit Template
+                        </a>
+                        <a th:href="@{/templates/{id}/preview(id=${template.id})}" class="btn btn-info">
+                            <i class="bi bi-eye-fill"></i>
+                            Full Preview
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Usage Information -->
+            <div class="card mb-4" th:if="${scheduleCount > 0}">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="bi bi-calendar-event"></i>
+                        Associated Schedules
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">
+                        This template is used by <strong th:text="${scheduleCount}">0</strong> schedule(s).
+                    </p>
+                    <a th:href="@{/schedules(search=${template.name})}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-list"></i>
+                        View Schedules
+                    </a>
+                    <div class="alert alert-warning mt-3 mb-0" role="alert">
+                        <small>
+                            <i class="bi bi-exclamation-triangle"></i>
+                            Templates in use cannot be deleted. Remove from all schedules first.
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Template Statistics -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="bi bi-bar-chart"></i>
+                        Template Statistics
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="mb-2">
+                                <i class="bi bi-envelope text-primary fs-4"></i>
+                                <h6 class="mt-1 mb-0">Content</h6>
+                                <small class="text-muted" th:text="${#strings.length(template.body)} + ' characters'">0 chars</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="mb-2">
+                                <i class="bi bi-type text-info fs-4"></i>
+                                <h6 class="mt-1 mb-0">Subject</h6>
+                                <small class="text-muted" th:text="${#strings.length(template.subject)} + ' characters'">0 chars</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Danger Zone -->
+            <div class="card border-danger" th:if="${canDelete}">
+                <div class="card-header bg-danger text-white">
+                    <h6 class="card-title mb-0">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Danger Zone
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="mb-3">
+                        Deleting this template is irreversible. Make sure you really want to do this.
+                    </p>
+                    <form th:action="@{/templates/{id}/delete(id=${template.id})}" method="post">
+                        <button type="submit" 
+                                class="btn btn-danger w-100"
+                                onclick="return confirmDelete('Are you sure you want to delete this template? This action cannot be undone.')">
+                            <i class="bi bi-trash"></i>
+                            Delete Template
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card border-warning" th:unless="${canDelete}">
+                <div class="card-header bg-warning">
+                    <h6 class="card-title mb-0">
+                        <i class="bi bi-shield-exclamation"></i>
+                        Protected Template
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">
+                        This template cannot be deleted because it's currently being used by 
+                        <strong th:text="${scheduleCount}">0</strong> schedule(s).
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleView(mode) {
+            // Hide all views
+            document.getElementById('preview-view').style.display = 'none';
+            document.getElementById('html-view').style.display = 'none';
+            document.getElementById('text-view').style.display = 'none';
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.btn-group .btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected view and activate button
+            document.getElementById(mode + '-view').style.display = 'block';
+            event.target.classList.add('active');
+        }
+    </script>
+</th:block>
+</body>
+</html>
